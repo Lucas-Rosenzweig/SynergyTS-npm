@@ -24,7 +24,8 @@ export default class DiffManager {
         }
 
         let diff: { [key: string]: any } = {};
-        for(let key in current) {
+        let keys = new Set<string>([...Object.keys(original), ...Object.keys(current)]);
+        for(let key of keys) {
             if(key.startsWith('_')) {
                 continue;
             }
@@ -32,22 +33,19 @@ export default class DiffManager {
                 continue;
             }
 
-            let c = current[key];
-            let o = original[key];
-            // if(c instanceof Object) {
-            //     console.log('c',key,c)
-                // c = JSON.stringify(Object.assign({}, c));
-            // }
-            // if(o instanceof Object) {
-            //     console.log('o',key,o)
-                // o = JSON.stringify(Object.assign({}, o));
-            // }
+            let c = current[key] ? current[key] : null;
+            let o = original[key] ? original[key] : null;
+            //On stringify les objets pour comparer leurs contenus plutôt que leurs references
+            if(c instanceof Object) c = JSON.stringify(Object.assign({}, c));
+            if(o instanceof Object) o = JSON.stringify(Object.assign({}, o));
+
             if(c !== o) {
                 // console.log('diff',key,c,o)
-                diff[key] = current[key];
-            // } else {
-                // console.log('same',key,c,o)
+              diff[key] = current[key] ? current[key] : null;
             }
+            // else {
+            //     console.log('same',key,c,o)
+            // }
         }
         return diff;
     }
